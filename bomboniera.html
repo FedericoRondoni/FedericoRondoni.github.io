@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Elisa e Federico</title>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page">
+
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-inner">
+      <button class="burger" id="burger" aria-label="Apri menu" type="button">
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+
+      <a href="index.html" class="header-title">Elisa e&nbsp;Federico</a>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="it">IT</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+
+      <nav class="menu" id="menu" aria-label="Navigazione">
+        <a href="index.html">Home</a>
+        <a href="location.html">Location</a>
+        <a href="rsvp.html">RSVP</a>
+        <a href="viaggio.html">Il nostro viaggio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title" id="page-title">Titolo</h1>
+      <div class="celestial-divider"><i></i></div>
+
+      <div class="message-text" id="message-text"></div>
+
+      <section class="steps-section">
+        <h2 class="steps-title" id="steps-title">Come richiudere la bomboniera</h2>
+        <div class="celestial-divider"><i></i></div>
+        <figure class="origami-figure">
+          <img src="images/origami.png" id="origami-img" alt="Come richiudere la bomboniera">
+        </figure>
+      </section>
+
+      <p class="gift-thanks" id="message-sign">Elisa e Federico &#10022;</p>
+    </div>
+  </main>
+
+  <div class="message-lightbox" id="message-lightbox" hidden>
+    <button class="message-lightbox-close" id="message-lightbox-close" type="button" aria-label="Chiudi">&times;</button>
+    <img id="message-lightbox-img" alt="">
+    <p class="message-lightbox-caption" id="message-lightbox-caption"></p>
+  </div>
+
+  <script>
+    (function () {
+      const file = location.pathname.split('/').pop() || 'index.html';
+      const page = file.replace(/\.html$/, '') || 'index';
+      const exts = ['jpg', 'jpeg', 'png', 'webp'];
+      let i = 0;
+      (function tryNext() {
+        if (i >= exts.length) return;
+        const url = 'images/' + page + '_background.' + exts[i++];
+        const img = new Image();
+        img.onload = function () {
+          const bg = document.createElement('div');
+          bg.className = 'page-bg';
+          bg.style.backgroundImage = 'linear-gradient(rgba(245,240,230,0.72), rgba(245,240,230,0.72)), url("' + url + '")';
+          document.body.insertBefore(bg, document.body.firstChild);
+          document.body.style.background = 'transparent';
+        };
+        img.onerror = tryNext;
+        img.src = url;
+      })();
+    })();
+
+    const translations = {
+      it: {
+        title: "Titolo",
+        text: [
+          "Qui andrà il primo paragrafo del testo.",
+          "Qui andrà il secondo paragrafo del testo."
+        ],
+        stepsTitle: "Come richiudere la bomboniera",
+        sign: "Elisa e Federico ✦",
+        home: "Home",
+        location: "Location",
+        rsvp: "RSVP",
+        journey: "Il nostro viaggio"
+      },
+      en: {
+        title: "Title",
+        text: [
+          "The first paragraph of the text will go here.",
+          "The second paragraph of the text will go here."
+        ],
+        stepsTitle: "How to close your wedding favour",
+        sign: "Elisa & Federico ✦",
+        home: "Home",
+        location: "Location",
+        rsvp: "RSVP",
+        journey: "Our honey moon"
+      }
+    };
+
+    const lightbox = document.getElementById('message-lightbox');
+    const lightboxImg = document.getElementById('message-lightbox-img');
+    const lightboxCaption = document.getElementById('message-lightbox-caption');
+
+    function openLightbox(src, text) {
+      lightboxImg.src = src;
+      lightboxImg.alt = text;
+      lightboxCaption.textContent = text;
+      lightbox.hidden = false;
+      requestAnimationFrame(() => lightbox.classList.add('open'));
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      setTimeout(() => { lightbox.hidden = true; }, 300);
+    }
+
+    const origamiImg = document.getElementById('origami-img');
+    origamiImg.addEventListener('click', () => openLightbox(origamiImg.src, ''));
+
+    lightbox.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+    });
+
+    function detectLanguage() {
+      const savedLang = localStorage.getItem('preferredLang');
+      if (savedLang) return savedLang;
+      const browserLang = navigator.language || navigator.userLanguage;
+      return browserLang.startsWith('it') ? 'it' : 'en';
+    }
+
+    function applyLanguage(lang) {
+      document.documentElement.lang = lang;
+      localStorage.setItem('preferredLang', lang);
+      const t = translations[lang];
+      document.getElementById('page-title').textContent = t.title;
+      document.title = t.title + ' — Elisa e Federico';
+      const textBox = document.getElementById('message-text');
+      textBox.innerHTML = '';
+      t.text.forEach(par => {
+        const p = document.createElement('p');
+        p.textContent = par;
+        textBox.appendChild(p);
+      });
+      document.getElementById('steps-title').textContent = t.stepsTitle;
+      document.getElementById('origami-img').alt = t.stepsTitle;
+      document.getElementById('message-sign').textContent = t.sign;
+
+      const menuLinks = document.querySelectorAll('.menu a');
+      if (menuLinks.length >= 4) {
+        menuLinks[0].textContent = t.home;
+        menuLinks[1].textContent = t.location;
+        menuLinks[2].textContent = t.rsvp;
+        menuLinks[3].textContent = t.journey;
+      }
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    const burger = document.getElementById('burger');
+    const menu = document.getElementById('menu');
+    let isMenuOpen = false;
+
+    function toggleMenu() {
+      isMenuOpen = !isMenuOpen;
+      menu.classList.toggle('open');
+      burger.classList.toggle('open');
+      document.body.classList.toggle('menu-open');
+    }
+
+    function closeMenu() {
+      isMenuOpen = false;
+      menu.classList.remove('open');
+      burger.classList.remove('open');
+      document.body.classList.remove('menu-open');
+    }
+
+    burger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isMenuOpen && !menu.contains(e.target) && !burger.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    document.querySelectorAll('.menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        closeMenu();
+      });
+    });
+
+    document.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', function(e){
+        const href = this.getAttribute('href');
+        if (href && href.startsWith('#')) return;
+        e.preventDefault();
+        document.body.classList.remove('loaded');
+        setTimeout(() => { window.location.href = href; }, 600);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      document.body.classList.add('loaded');
+      applyLanguage(detectLanguage());
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang);
+      });
+    });
+  </script>
+
+</body>
+</html>
