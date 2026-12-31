@@ -102,6 +102,17 @@
   <div class="celestial-divider"><i></i></div>
   <div class="date">2 gennaio 2027 - ore 11:30</div>
 
+  <div class="photo-cta">
+    <a href="https://lense.app/join-event/6b2368ea75c1846d-87c1fcff" class="btn btn-photo" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" class="photo-icon" aria-hidden="true">
+        <path d="M3 8.5a2 2 0 0 1 2-2h2.6l1.5-2.3h5.8l1.5 2.3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+        <circle cx="12" cy="13" r="3.8"/>
+      </svg>
+      <span id="photo-cta-label">Carica le tue foto</span>
+    </a>
+    <p class="photo-hint" id="photo-cta-hint">Condividi con noi gli scatti del matrimonio su Lense</p>
+  </div>
+
   <div class="solar-wrap">
     <svg viewBox="-120 -120 740 740" class="solar" id="solar">
 
@@ -233,6 +244,8 @@ const translations = {
     rsvp: "RSVP",
     journey: "Il nostro viaggio",
     cta: "Conferma la tua presenza",
+    photoCta: "Carica le tue foto",
+    photoHint: "Condividi con noi gli scatti del matrimonio su Lense",
     openInvite: "Apri l'invito",
     scrollCue: "Scorri",
     galleryTitle: "I nostri momenti",
@@ -250,6 +263,8 @@ const translations = {
     rsvp: "RSVP",
     journey: "Our honey moon",
     cta: "Confirm your presence",
+    photoCta: "Upload your photos",
+    photoHint: "Share your wedding snaps with us on Lense",
     openInvite: "Open the invitation",
     scrollCue: "Scroll",
     galleryTitle: "Our moments",
@@ -287,6 +302,9 @@ function applyLanguage(lang) {
   if (ctaBtn) {
     ctaBtn.textContent = t.cta;
   }
+
+  document.getElementById('photo-cta-label').textContent = t.photoCta;
+  document.getElementById('photo-cta-hint').textContent = t.photoHint;
 
   const scrollCueText = document.getElementById('scroll-cue-text');
   if (scrollCueText) scrollCueText.textContent = t.scrollCue;
@@ -771,6 +789,7 @@ document.querySelectorAll('a[href]').forEach(link => {
   link.addEventListener('click', function(e){
     const href = this.getAttribute('href');
     if (href && href.startsWith('#')) return;
+    if (this.target === '_blank') return;
     e.preventDefault();
     document.body.classList.remove('loaded');
     setTimeout(() => { window.location.href = href; }, 600);
